@@ -1,0 +1,26 @@
+# Version control
+.git
+.github
+
+# IDE and editor
+.vscode
+.idea
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Build artifacts
+*.exe
+*.test
+*.out
+coverage/
+dist/
+build/
+
+# Temporary files
+tmp/
