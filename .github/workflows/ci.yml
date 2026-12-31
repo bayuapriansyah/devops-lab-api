@@ -1,6 +1,6 @@
-name: CI
+name: CI/CD
 
-# Workflow triggers
+# Workflow Triggers
 on:
   push:
     branches:
@@ -13,7 +13,6 @@ on:
 permissions:
   contents: read
 
-# Cancel outdated workflow runs
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -56,9 +55,7 @@ jobs:
       - name: Build Application
         run: go build -trimpath ./...
 
-# Docker build
-
-docker-build:
+  docker-build:
     name: Build and Publish Docker Image
     runs-on: ubuntu-latest
     needs: test
