@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+
+    pull_request:
+      branches:
+        - main 
+    
+
+permissions: 
+  contents: read
+
+concurrency: 
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  test: 
+    name: Test and Validate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup go 
+        uses: actions/setup-go@v7
+        with: 
+          go-version-file: go.mod
+          cache: true
+
+       - name: Verify Go Version
+        run: go version
+
+      - name: Download Dependencies
+        run: go mod download
+
+      - name: Check Formatting
+        run: |
+          if [ -n "$(gofmt -l ./cmd ./internal)" ]; then
+            echo "Go files are not formatted:"
+            gofmt -l ./cmd ./internal
+            exit 1
+          fi
+
+      - name: Run Tests
+        run: go test -race -cover ./...
+
+      - name: Run Static Analysis
+        run: go vet ./...
+
+      - name: Build Application
+        run: go build -trimpath ./...
+
+docker-build: 
+  name: Build Docker Image
+  runs-on: ubuntu-latest
+  needs: test
+
+  steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Build Docker Image
+        run: |
+          docker build \
+            --tag devops-lab-api:ci \
+            .
+
+      - name: Inspect Docker Image
+        run: docker image inspect devops-lab-api:ci
+
